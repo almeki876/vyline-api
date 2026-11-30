@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          repository: nezumi0627/vyline
+          repository: almeki876/vyline
           ref: main
           path: vyline-src
       - uses: oven-sh/setup-bun@v2

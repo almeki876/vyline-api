@@ -5,7 +5,7 @@
 - **既定**: `IOSIPAD`（公式 `DESKTOPWIN` と同時ログイン可）
 - **オプトイン**: `VYLINE_DEVICE=DESKTOPWIN` で Desktop 関数レベル完全エミュ（公式を蹴る）
 
-同時ログイン調査: [vyline モノレポ docs/analysis/dual-login-desktop.md](https://github.com/nezumi0627/vyline/blob/main/docs/analysis/dual-login-desktop.md)
+同時ログイン調査: [vyline モノレポ docs/analysis/dual-login-desktop.md](https://github.com/almeki876/vyline/blob/main/docs/analysis/dual-login-desktop.md)
 
 > [!NOTE]
 > 本リポジトリ単体では workspace 依存 (`@vyline/line-types` / `@vyline/loose-types`) を解決できません。
@@ -55,7 +55,7 @@ VylineClient (@vyline/protocol/stack + Desktop patches)
 | RPC 辞書               | `src/dictionary/rpcMap.ts`                        |
 | Desktop 差分 CLI       | `src/tools/reportDesktopDelta.ts`                 |
 
-ドキュメント: [docs/protocol/dictionary.md](https://github.com/nezumi0627/vyline/blob/main/docs/protocol/dictionary.md) / [docs/CONTRIBUTING.md](https://github.com/nezumi0627/vyline/blob/main/docs/CONTRIBUTING.md)
+ドキュメント: [docs/protocol/dictionary.md](https://github.com/almeki876/vyline/blob/main/docs/protocol/dictionary.md) / [docs/CONTRIBUTING.md](https://github.com/almeki876/vyline/blob/main/docs/CONTRIBUTING.md)
 
 Backend (アプリ本体) は vyline モノレポ側にあり、`Vyline/backend/src/vyline/profileBridge.ts` 経由で `VylineUpdater` を起動時に初期化する。
 
@@ -77,7 +77,7 @@ Backend (アプリ本体) は vyline モノレポ側にあり、`Vyline/backend/
 1. `getRSAKeyInfo` → **必ず** `/api/v3/TalkService.do` (v4 は x-lc:400)
 2. `loginV2` / `confirmE2EELogin` → `/api/v3p/rs` (Desktop は v3p。v4p は Android 系)
 3. `/LF1` で keychain 取得 → `decodeE2EEKeyV1` パッチが keychain 内の**全鍵**を保存
-4. 詳細フローは [vyline モノレポ docs/login-flow.md](https://github.com/nezumi0627/vyline/blob/main/docs/login-flow.md)
+4. 詳細フローは [vyline モノレポ docs/login-flow.md](https://github.com/almeki876/vyline/blob/main/docs/login-flow.md)
 
 ### Token
 
@@ -143,7 +143,7 @@ Host: legy-jp.line-apps.com
    ```
 
    レポートの suggested modules を優先度順に確認する。  
-   手順: [vyline モノレポ docs/tools/desktop-delta.md](https://github.com/nezumi0627/vyline/blob/main/docs/tools/desktop-delta.md)
+   手順: [vyline モノレポ docs/tools/desktop-delta.md](https://github.com/almeki876/vyline/blob/main/docs/tools/desktop-delta.md)
 
 3. **ヘッダーだけ追従したい**
    - `VylineUpdater.refresh()` または backend `POST /debug/vyline/refresh`
@@ -160,11 +160,11 @@ CI (.github/workflows/ci.yml) と同じ手順で、兄弟パッケージを並�
 
 ```powershell
 # 1) 本リポジトリと vyline モノレポの兄弟パッケージを並べる
-git clone https://github.com/nezumi0627/vyline-api.git
+git clone https://github.com/almeki876/vyline-api.git
 cd ..
 mkdir ws ; cd ws
-git clone https://github.com/nezumi0627/vyline-api.git packages/protocol
-git clone --depth 1 --filter=blob:none --sparse https://github.com/nezumi0627/vyline.git monorepo
+git clone https://github.com/almeki876/vyline-api.git packages/protocol
+git clone --depth 1 --filter=blob:none --sparse https://github.com/almeki876/vyline.git monorepo
 cd monorepo
 git sparse-checkout set Vyline/packages/line-types Vyline/packages/loose-types
 cd ..
