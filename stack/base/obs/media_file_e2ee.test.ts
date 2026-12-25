@@ -499,3 +499,56 @@ test("uploadObjectForService cancels an unused success response body", async () 
   expect(result.objHash).toBe("HASH-1");
   expect(cancelled).toBe(1);
 });
+
+test("clamps 5+ minute video duration to 299999 ms across E2EE and plain OBS uploads while keeping <=5 min and audio intact", async () => {
+  const root = await tempRoot();
+  const path = join(root, "long.mp4");
+  const plain = Buffer.alloc(256, 0x41);
+  await writeFile(path, plain);
+  const { obs, sent } = makeFileObs();
+  const to = "u" + "1".repeat(32);
+
+  await obs.uploadMediaByE2EEFromFile({
+    dataPath: path, size: plain.length, mimeType: "video/mp4", oType: "video",
+    to, filename: "long.mp4", durationMs: 615_000,
+  });
+  expect(sent.at(-1)?.contentMetadata).toMatchObject({ DURATION: "299999" });
+
+  await obs.uploadMediaByE2EEFromFile({
+    dataPath: path, size: plain.length, mimeType: "video/mp4", oType: "video",
+    to, filename: "exact5m.mp4", durationMs: 300_000,
+  });
+  expect(sent.at(-1)?.contentMetadata).toMatchObject({ DURATION: "300000" });
+
+  await obs.uploadMediaByE2EEFromFile({
+    dataPath: path, size: plain.length, mimeType: "audio/mp4", oType: "audio",
+    to, filename: "long.m4a", durationMs: 615_000,
+  });
+  expect(sent.at(-1)?.contentMetadata).toMatchObject({ DURATION: "615000" });
+
+  // Plain OBS talk upload: >5 min video clamped, >5 min audio preserved.
+  const obsParams: Array<Record<string, string | undefined>> = [];
+  const plainObs = new LineObs({
+    authToken: "synthetic-token",
+    profile: { mid: to },
+    getReqseq: async () => 1,
+    request: { getHeader: () => ({}) },
+    log() {},
+  } as never);
+  plainObs.uploadObjectForService = (async (upload: {
+    params?: Record<string, string | undefined>;
+  }) => {
+    obsParams.push(upload.params ?? {});
+    return { objId: "long-obj", objHash: "long-hash", headers: new Headers() };
+  }) as never;
+  await plainObs.uploadObjTalk(
+    to, "video", new Blob([new Uint8Array(plain)], { type: "video/mp4" }),
+    undefined, "long.mp4", 450_000,
+  );
+  expect(obsParams.at(-1)?.duration).toBe("299999");
+  await plainObs.uploadObjTalk(
+    to, "audio", new Blob([new Uint8Array(plain)], { type: "audio/mp4" }),
+    undefined, "long.m4a", 450_000,
+  );
+  expect(obsParams.at(-1)?.duration).toBe("450000");
+});
